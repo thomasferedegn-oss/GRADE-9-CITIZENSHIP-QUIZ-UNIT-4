@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Citizenship Education - Unit 4 Quiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold text-emerald-400">Ethiopian Ministry of Education</h1>
+            <p class="text-sm text-slate-400">Grade 9 Citizenship Education • Unit 4: Understanding Indigenous Knowledge</p>
+        </div>
+        <div id="narrator-status" class="hidden items-center gap-2 bg-slate-700 px-3 py-1.5 rounded-full text-xs font-medium text-emerald-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Narrator Active (UK Female)</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl w-full mx-auto p-4 sm:p-6 my-auto">
+
+        <!-- STEP 1: Identification Card -->
+        <section id="id-card" class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="text-center mb-6">
+                <div class="inline-block p-3 bg-emerald-500/10 rounded-full text-emerald-400 mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.115 6.848l.015-.045M16 14a5 5 0 00-5 5v1a2 2 0 002 2h6a2 2 0 002-2v-1a5 5 0 00-5-5z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Student Registration</h2>
+                <p class="text-slate-400 text-sm mt-1">Please enter your identification credentials before starting the assessment.</p>
+            </div>
+
+            <form id="student-form" onsubmit="startQuiz(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
+                    <input type="text" id="student-name" required placeholder="e.g., Abebe Kebede" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">ID Number</label>
+                    <input type="text" id="student-id" required placeholder="e.g., ET/9021/15" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                        <span>Start Assessment</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- STEP 2: Quiz Assessment Card -->
+        <section id="quiz-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <!-- Progress Header -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+                <div>
+                    <span id="question-counter" class="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full">Question 1 of 45</span>
+                </div>
+                <div class="text-sm text-slate-400 font-medium">
+                    Score: <span id="current-score" class="text-emerald-400 font-bold">0</span> / 45
+                </div>
+            </div>
+
+            <!-- Question Prompt -->
+            <div class="mb-6">
+                <h3 id="question-text" class="text-lg sm:text-xl font-semibold text-white leading-relaxed"></h3>
+            </div>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Dynamically populated options -->
+            </div>
+
+            <!-- Explanation Box (Instant Feedback) -->
+            <div id="explanation-box" class="hidden mb-6 p-4 rounded-xl border bg-slate-900/80 text-sm">
+                <div class="font-semibold mb-1 flex items-center gap-2" id="feedback-title"></div>
+                <div class="text-slate-300 space-y-2 mt-2">
+                    <p><strong class="text-emerald-400">English Explanation:</strong> <span id="exp-en"></span></p>
+                    <p><strong class="text-amber-400">Amharic Explanation (አማርኛ):</strong> <span id="exp-am"></span></p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-700">
+                <button id="prev-btn" onclick="prevQuestion()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium py-2.5 px-5 rounded-xl transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    <span>Back</span>
+                </button>
+                <div class="flex gap-3">
+                    <button id="skip-btn" onclick="skipQuestion()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium py-2.5 px-5 rounded-xl transition">
+                        Skip
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-6 rounded-xl transition flex items-center gap-2">
+                        <span id="next-btn-text">Next</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: Results & Teacher Dashboard Summary Card -->
+        <section id="results-card" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl text-center space-y-6">
+            <div class="inline-block p-4 bg-emerald-500/10 rounded-full text-emerald-400">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-white">Assessment Completed!</h2>
+                <p class="text-slate-400 text-sm mt-1">Here is the detailed summary report for student records and teacher dashboard.</p>
+            </div>
+
+            <!-- Student Detail Summary Badge -->
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 text-left grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider">Student Name</span>
+                    <span id="res-name" class="font-semibold text-white text-base"></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider">Student ID</span>
+                    <span id="res-id" class="font-semibold text-white text-base"></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider">Final Score</span>
+                    <span id="res-score" class="font-bold text-emerald-400 text-lg"></span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-xs uppercase tracking-wider">Percentage</span>
+                    <span id="res-percentage" class="font-bold text-emerald-400 text-lg"></span>
+                </div>
+            </div>
+
+            <!-- Action buttons for email submission & restart -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <button onclick="sendEmailReport()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <span>Send Score via Email (Teacher)</span>
+                </button>
+                <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3.5 px-6 rounded-xl transition">
+                    Retake Quiz
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 border-t border-slate-700 py-4 px-6 text-center text-xs text-slate-500">
+        Grade 9 Citizenship Education Interactive Web Assessment • Designed for Educational Excellence
+    </footer>
+
+    <!-- Quiz JavaScript Logic -->
+    <script>
+        // Comprehensive Question Bank (45 Items based on Unit 4)
+        const quizData = [
+            {
+                q: "1. What is the primary definition of indigenous knowledge as discussed in Unit 4?",
+                opts: [
+                    "A) Knowledge developed by local people through long histories of social life and environmental interaction",
+                    "B) Scientific theories established exclusively in modern university laboratories",
+                    "C) Foreign knowledge imported entirely from Western industrialized nations",
+                    "D) Standardized economic data recorded by international financial institutions"
+                ],
+                ans: 0,
+                expEn: "Indigenous knowledge refers to understanding developed by local people derived from long-standing histories of social life and environmental interaction.",
+                expAm: "የሀገር በቀል እውቀት ማለት የአካባቢው ማህበረሰብ ከረጅም ታሪካዊ ማህበራዊ ሕይወታቸው እና ከአካባቢያቸው ጋር ካላቸው ግንኙነት በመነሳት ያዳበሩት እውቀት ነው።"
+            },
+            {
+                q: "2. Which of the following best describes what indigenous knowledge systems are based upon?",
+                opts: [
+                    "A) Strictly mathematical algorithms and computer codes",
+                    "B) Culture, traditions, social interactions, rituals, values, and belief systems",
+                    "C) Government decrees and constitutional frameworks",
+                    "D) Global corporate market trends and stock exchange reports"
+                ],
+                ans: 1,
+                expEn: "Indigenous knowledge systems are rooted in the culture, traditions, social interactions, rituals, values, and belief systems of a specific community.",
+                expAm: "የሀገር በቀል እውቀት ስርዓቶች የተመሰረቱት በአንድ የተወሰነ ማህበረሰብ ባህል፣ ወጎች፣ ማህበራዊ ግንኙነቶች፣ ስነ-ሰርዓቶች፣ እሴቶች እና የእምነት ስርዓቶች ላይ ነው።"
+            },
+            {
+                q: "3. Which of the following is NOT listed as an area rich in indigenous knowledge systems in Ethiopia?",
+                opts: [
+                    "A) Architecture and pottery",
+                    "B) Traditional medicine and agriculture",
+                    "C) Advanced quantum computing and space exploration",
+                    "D) Conflict resolution and environmental conservation"
+                ],
+                ans: 2,
+                expEn: "Ethiopia has rich indigenous knowledge in architecture, pottery, medicine, agriculture, cottage industry, conflict resolution, and conservation—not quantum computing.",
+                expAm: "ኢትዮጵያ በስነ-ህንፃ፣ በሸክላ ስራ፣ በባህላዊ ሕክምና፣ በግብርና፣ በግጭት አፈታት እና በአካባቢ ጥበቃ የበለጸገ እውቀት አላት፤ የኳንተም ኮምፒዩቲንግ ግን የሀገር በቀል እውቀት አይደለም።"
+            },
+            {
+                q: "4. When a husband and wife experience a conflict in most parts of Ethiopia, what is the common indigenous approach rather than immediate court action?",
+                opts: [
+                    "A) Filing a formal lawsuit in international criminal tribunals",
+                    "B) Publicly broadcasting the dispute via digital social media",
+                    "C) Immediately dissolving the family without mediation",
+                    "D) Taking the case to local elders to resolve through a win-win approach"
+                ],
+                ans: 3,
+                expEn: "Disputes like marital conflicts are commonly brought to local elders who mediate and resolve disagreements through a constructive win-win approach.",
+                expAm: "እንደ የትዳር ግጭቶች ያሉ አለመግባባቶች አብዛኛውን ጊዜ ወደ አገር ሽማግሌዎች በመውሰድ በዕርቅ እና በwin-win መንገድ እንዲፈቱ ይደረጋል።"
+            },
+            {
+                q: "5. How is a responsible citizen defined in the context of indigenous knowledge and community development?",
+                opts: [
+                    "A) A person who has knowledge and commitment regarding contributions for the betterment of livelihood, community, and country",
+                    "B) A person who relies solely on government handouts for survival",
+                    "C) An individual who focuses exclusively on personal wealth accumulation",
+                    "D) A citizen who completely disregards local traditions and customs"
+                ],
+                ans: 0,
+                expEn: "A responsible citizen is committed and knowledgeable regarding contributions to improve their livelihood, community, and country.",
+                expAm: "ኃላፊነት የሚሰማው ዜጋ ለኑሮው፣ ለህብረተሰቡ እና ለሀገሩ መሻሻል የበኩሉን አስተዋጽኦ ለማበርከት እውቀትና ቁርጠኝነት ያለው ሰው ነው።"
+            },
+            {
+                q: "6. What is the primary advantage of indigenous conflict resolution mechanisms compared to modern courts in Ethiopia?",
+                opts: [
+                    "A) They impose heavy monetary fines and imprisonment",
+                    "B) They ensure sustainable peace using peaceful resolution with a very low cost",
+                    "C) They involve complex legal technicalities and prolonged litigation",
+                    "D) They rely exclusively on foreign legal advisors"
+                ],
+                ans: 1,
+                expEn: "Indigenous conflict resolution mechanisms guarantee sustainable peace through community dialogue at a very low cost compared to formal court litigation.",
+                expAm: "የሀገር በቀል ግጭት አፈታት ስልቶች ከአለማዊ ፍርድ ቤቶች በተለየ መልኩ እጅግ አነስተኛ ወጪ እና ሰላምን በዘላቂነት በማረጋገጥ ረገድ ትልቅ ፋይዳ አላቸው።"
+            },
+            {
+                q: "7. Match the indigenous conflict resolution mechanism with its respective society: Jaarsummaa belongs to which people?",
+                opts: ["A) Amhara", "B) Gurage", "C) Oromo", "D) Afar"],
+                ans: 2,
+                expEn: "Jaarsummaa is a well-known indigenous conflict resolution institution practiced by the Oromoo people.",
+                expAm: "ጃርሱማ በኦሮሞ ማህበረሰብ ዘንድ የሚታወቅ የታወቀ የሀገር በቀል ግጭት አፈታት ስርዓት ነው።"
+            },
+            {
+                q: "8. In the Amhara community, what are the traditional conflict resolution mechanisms commonly practiced?",
+                opts: ["A) Yejoka", "B) Mada'a and Mablo", "C) Gedana", "D) Shimglina and Erq"],
+                ans: 3,
+                expEn: "Shimglina and Erq are the principal traditional conflict resolution and reconciliation mechanisms used in the Amhara community.",
+                expAm: "ሽምግልና እና ዕርቅ በአማራ ማህበረሰብ ዘንድ በብዛት የሚዘወተሩ ባህላዊ ግጭት አፈታት ስልቶች ናቸው።"
+            },
+            {
+                q: "9. Which indigenous conflict resolution system is practiced by the Gurage people?",
+                opts: ["A) Yejoka", "B) Jaarsummaa", "C) Guurt system", "D) Gedana"],
+                ans: 0,
+                expEn: "The Yejoka system is the traditional indigenous conflict resolution and administrative institution of the Gurage people.",
+                expAm: "የይጆካ ስርዓት የጉራጌ ማህበረሰብ ባህላዊ ግጭት አፈታት እና አስተዳደራዊ ተቋም ነው።"
+            },
+            {
+                q: "10. The Mada'a and Mablo indigenous conflict resolution system belongs to which ethnic group?",
+                opts: ["A) Sidama", "B) Afar", "C) Somali", "D) Oromo"],
+                ans: 1,
+                expEn: "Mada'a and Mablo are traditional customary conflict resolution mechanisms practiced by the Afar people.",
+                expAm: "ማዳአ እና ማብሎ በአፋር ማህበረሰብ ዘንድ የሚተገበሩ ባህላዊ የሕግና የግጭት አፈታት ስርዓቶች ናቸው።"
+            },
+            {
+                q: "11. The Gedana indigenous conflict resolution system is practiced by which community?",
+                opts: ["A) Amhara", "B) Gurage", "C) Sidama", "D) Afar"],
+                ans: 2,
+                expEn: "The Gedana institution is practiced by the Sidama people for maintaining peace and resolving local conflicts.",
+                expAm: "የጌዳና ተቋም በሲዳማ ማህበረሰብ ውስጥ ሰላምን ለማስፈን እና ግጭቶችን ለመፍታት የሚያገለግል ነው።"
+            },
+            {
+                q: "12. Which traditional conflict resolution system is associated with the Somali people?",
+                opts: ["A) Shimglina", "B) Jaarsummaa", "C) Yejoka", "D) Guurt system"],
+                ans: 3,
+                expEn: "The Guurt system is an esteemed traditional elder council and conflict resolution mechanism of the Somali community.",
+                expAm: "የጉርት ስርዓት በሶማሌ ማህበረሰብ ዘንድ የሚታወቅ የሽማግሌዎች ምክር ቤት እና ግጭት አፈታት ዘዴ ነው።"
+            },
+            {
+                q: "13. Why do young people participate in or inherit indigenous conflict resolution traditions from elders?",
+                opts: [
+                    "A) Because they are tomorrow's elders who will maintain community peace",
+                    "B) Because young people are required by law to pay taxes",
+                    "C) Because modern courts have been completely abolished",
+                    "D) Because elders refuse to share knowledge with anyone else"
+                ],
+                ans: 0,
+                expEn: "Young people inherit these valuable traditions because they are tomorrow's elders responsible for sustaining community peace.",
+                expAm: "ወጣቶች እነዚህን ወጎች ከሽማግሌዎች የሚወርሱት የወደፊት አገር ተረካቢ ሽማግሌዎች በመሆናቸው እና የህብረተሰቡን ሰላም ለማስቀጠል ነው።"
+            },
+            {
+                q: "14. How do indigenous technologies and practices primarily benefit citizens in socio-economic development?",
+                opts: [
+                    "A) By increasing dependency on expensive foreign luxury goods",
+                    "B) By providing local products with reasonable costs and better accessibility compared to scarce imported products",
+                    "C) By eliminating all forms of domestic manufacturing",
+                    "D) By replacing all educational systems with vocational training"
+                ],
+                ans: 1,
+                expEn: "Indigenous technologies provide affordable local products with high accessibility compared to costly and scarce imported alternatives.",
+                expAm: "የሀገር በቀል ቴክኖሎጂዎች ውድና አስቸጋሪ ከሆኑ ከውጪ ከሚገቡ እቃዎች በተሻለ በተመጣጣኝ ዋጋ እና በቀላሉ የሚገኙ ምርቶችን ለህብረተሰቡ ያቀርባሉ።"
+            },
+            {
+                q: "15. Which of the following is considered a major indigenous technology practiced in Ethiopia?",
+                opts: [
+                    "A) Semiconductor manufacturing",
+                    "B) Aerospace engineering and satellite assembly",
+                    "C) Pottery, iron smiths, weaving, and wood carving",
+                    "D) Commercial petroleum refining"
+                ],
+                ans: 2,
+                expEn: "Traditional cottage industries like pottery, iron smithing, weaving, and wood carving represent major indigenous technologies in Ethiopia.",
+                expAm: "የሸክላ ስራ፣ የብረት ስራ (ዕደ ጥበብ)፣ אርጎ መنسት (ሽመና) እና የእንጨት ቅርጽ ስራዎች በኢትዮጵያ ውስጥ ዋና ዋና የሀገር በቀል ቴክኖሎጂዎች ናቸው።"
+            },
+            {
+                q: "16. What does environmental conservation refer to in the context of indigenous knowledge?",
+                opts: [
+                    "A) The complete destruction of natural habitats for urbanization",
+                    "B) The commercial export of wildlife and timber",
+                    "C) The replacement of natural forests with industrial parks",
+                    "D) The wise use of resources available in the natural environment"
+                ],
+                ans: 3,
+                expEn: "Environmental conservation refers to the wise utilization and preservation of natural resources found within our ecosystem.",
+                expAm: "የአካባቢ ጥበቃ ማለት በተፈጥሮ አካባቢያችን የሚገኙ ሃብቶችን በጥበብ መጠቀም እና መንከባከብ ማለት ነው።"
+            },
+            {
+                q: "17. Which community is globally recognized (by UNESCO) for its indigenous water and soil conservation or terracing system?",
+                opts: ["A) Konso", "B) Gedeo", "C) Gurage", "D) Afar"],
+                ans: 0,
+                expEn: "The Konso people are world-renowned for their exceptional indigenous stone terracing and agricultural soil-water conservation practices.",
+                expAm: "የኮንሶ ማህበረሰብ በድንጋይ ከረገጣ እና በደረጃ ሰንሰለት (terracing) ውሃና አፈርን በመጠበቅ ስራቸው በዩኔስኮ ጭምር የታወቁ ናቸው።"
+            },
+            {
+                q: "18. The home garden agroforestry system is a notable indigenous environmental practice belonging to which community?",
+                opts: ["A) Konso", "B) Gedeo", "C) Somali", "D) Sidama"],
+                ans: 1,
+                expEn: "The Gedeo community is famous for its sustainable home garden agroforestry system recognized globally for environmental harmony.",
+                expAm: "የጌዴኦ ማህበረሰብ በቤት ጊቢ ውስጥ የሚለማውን የአግሮ-ፎረስትሪ (Agroforestry) አሰራር በመጠቀም ይታወቃል።"
+            },
+            {
+                q: "19. How are indigenous social institutions primarily established within a local community?",
+                opts: [
+                    "A) Through mandatory government decrees and executive orders",
+                    "B) By international NGO funding and corporate sponsorship",
+                    "C) By voluntary cooperation or association of members based on mutual trust",
+                    "D) Through commercial banking contracts and legal loans"
+                ],
+                ans: 2,
+                expEn: "Indigenous social institutions are formed locally through voluntary cooperation among community members united by mutual trust.",
+                expAm: "የሀገር በቀል ማህበራዊ ተቋማት በአካባቢው ማህበረሰብ አባላት በፈቃደኝነት እና በመተማመን ላይ ተመስርተው የሚቋቋሙ ናቸው።"
+            },
+            {
+                q: "20. What is Siinqee in the Oromoo society?",
+                opts: [
+                    "A) A financial savings association for purchasing livestock",
+                    "B) An agricultural labor-sharing group for harvesting crops",
+                    "C) A burial association established for mourning matters",
+                    "D) A stick (Ulee) that symbolizes a socially endorsed set of rights exercised by women"
+                ],
+                ans: 3,
+                expEn: "Siinqee is a special ritual stick symbolizing women's rights, respect, and social standing in Oromoo society.",
+                expAm: "ሲንቄ ማለት በኦሮሞ ማህበረሰብ ውስጥ የሴቶችን መብት፣ ክብር እና ስልጣን የሚያሳይ ልዩ በትረ-ሰላም (ዱላ) ነው።"
+            },
+            {
+                q: "21. Within the Oromoo Gadaa system, what does the Siinqee culture signify regarding women?",
+                opts: [
+                    "A) Their participation in political, economic, social, cultural, and religious activities, and respect/power",
+                    "B) Their exclusion from all community and religious affairs",
+                    "C) Their obligation to perform manual labor without compensation",
+                    "D) Their restriction to domestic household chores only"
+                ],
+                ans: 0,
+                expEn: "Siinqee symbolizes married women's active participation and respected status in political, economic, social, and religious life.",
+                expAm: "ሲንቄ ያገቡ ሴቶች በፖለቲካ፣ በኢኮኖሚ፣ በማህበራዊ እና በሃይማኖታዊ ጉዳዮች ላይ ያላቸውን ተሳትፎ እና ክብር ያሳያል።"
+            },
+            {
+                q: "22. How does Siinqee contribute to peace and conflict resolution in the community?",
+                opts: [
+                    "A) Women impose financial taxes on warring factions",
+                    "B) Women raise their Siinqee to ask conflicting parties to stop fighting immediately and mediate between them",
+                    "C) Women act as military commanders in frontline battles",
+                    "D) Women banish all community members who disagree"
+                ],
+                ans: 1,
+                expEn: "Women raise their Siinqee to command conflicting parties to halt fighting instantly, acting as effective peace mediators.",
+                expAm: "ሴቶች ሲንቄዎቻቸውን ወደ ላይ በማንሳት ተዋጊ ወገኖች ወዲያውኑ ውጊያውን እንዲያቆሙ እና በእርቅ እንዲያስተካክሉ ያደርጋሉ።"
+            },
+            {
+                q: "23. What is the primary objective of Idir, an indigenous social institution in Ethiopia?",
+                opts: [
+                    "A) Providing financial loans through lottery systems",
+                    "B) Organizing traditional wedding ceremonies and music festivals",
+                    "C) Providing mutual aid in burial matters and addressing other community concerns",
+                    "D) Cultivating communal agricultural land through labor sharing"
+                ],
+                ans: 2,
+                expEn: "Idir is voluntarily established primarily to provide mutual aid during funeral and burial ceremonies as well as community emergencies.",
+                expAm: "ዕድር የተቋቋመው በዋናነት በሞት ጊዜ የሀዘን መግለጫ እና የገንዘብ/የቁሳቁስ ድጋፍ አንዳች ለአንዳች ለማድረግ ነው።"
+            },
+            {
+                q: "24. Besides burial matters, what additional support does an Idir commonly provide to its members?",
+                opts: [
+                    "A) Free international air travel",
+                    "B) University scholarships abroad",
+                    "C) Commercial real estate development",
+                    "D) Coping with sudden risks like death of livestock, asset losses from fire or theft, health problems, and interest-free loans"
+                ],
+                ans: 3,
+                expEn: "Idir also helps members handle sudden shocks such as livestock death, property loss from fire/theft, and provides interest-free loans.",
+                expAm: "ዕድር ከቀብር በተጨማሪ የእንስሳት መሞት፣ በእሳት ወይም በስርቆት የሚደርስ የንብረት ውድመት እና ከወለድ ነፃ ብድር በመስጠት አባላቱን ይረዳል።"
+            },
+            {
+                q: "25. What is the primary objective of Iqub, an indigenous social institution?",
+                opts: [
+                    "A) Providing financial services and solving financial problems of members through regular contributions and lottery methods",
+                    "B) Managing community burial ceremonies and mourning tents",
+                    "C) Resolving marital disputes between husbands and wives",
+                    "D) Conserving soil and water through terracing"
+                ],
+                ans: 0,
+                expEn: "Iqub is a financial cooperative institution where members pool regular contributions and collect funds via lottery draws.",
+                expAm: "እቁብ አባላት በየሳምንቱ ወይም በየወሩ ገንዘብ በማዋጣት በዕጣ የሚወስዱበት የፋይናንስ ማህበራዊ ተቋም ነው።"
+            },
+            {
+                q: "26. What are Mahber or Senbete?",
+                opts: [
+                    "A) Government tax collection agencies in rural districts",
+                    "B) Voluntary associations of individuals to help each other during serious problems, celebrate together, and share meals",
+                    "C) Military training camps for young citizens",
+                    "D) International trade organizations for artisans"
+                ],
+                ans: 1,
+                expEn: "Mahber and Senbete are voluntary religious or social associations where members gather regularly to fellowship, dine, and support one another.",
+                expAm: "ማህበር ወይም ሰንበቴ አባላት በየጊዜው በመሰባሰብ አብረው ለመብላት፣ ለመጠጣት እና እርስ በእርስ ለመረዳዳት የሚያቋቋሟቸው ማህበራት ናቸው።"
+            },
+            {
+                q: "27. What does Debo or Jigie refer to in Ethiopian traditional practice?",
+                opts: [
+                    "A) A monetary credit institution managed by local elders",
+                    "B) A women's rights movement symbol",
+                    "C) The culture of helping each other during ploughing, weeding, harvesting, building houses, and other social activities",
+                    "D) A folk medicine treatment for livestock diseases"
+                ],
+                ans: 2,
+                expEn: "Debo or Jigie is the traditional communal labor-sharing system for farming, weeding, harvesting, and house construction.",
+                expAm: "ደቦ ወይም ዝጊ ማረሻ፣ ማረም፣ ማሰባሰብ እና ቤት መስራት የመሳሰሉ ስራዎችን በጋራ በመተጋገዝ ማከናወኛ ባህላዊ ስርዓት ነው።"
+            },
+            {
+                q: "28. Why is Debo/Jigie particularly critical during agricultural harvest seasons in rural communities?",
+                opts: [
+                    "A) To collect taxes for the central government",
+                    "B) To negotiate market prices with foreign merchants",
+                    "C) To construct modern irrigation canals",
+                    "D) To harvest crops collectively when unexpected rain comes in order to save them from damage"
+                ],
+                ans: 3,
+                expEn: "Debo enables farmers to gather quickly in groups to harvest crops rapidly and protect them when unexpected rain threatens damage.",
+                expAm: "ደቦ ያልተጠበቀ ዝናብ በሚመጣበት ጊዜ አብቃዮች ተሰባስበው ሰብላቸውን ከጉዳት እንዲያድኑ ትልቅ እገዛ ያደርጋል።"
+            },
+            {
+                q: "29. Which of the following best explains why indigenous knowledge is not uniform across all societies?",
+                opts: [
+                    "A) Because it is based on the specific culture, traditions, social interactions, and environmental context of each particular society",
+                    "B) Because governments ban the sharing of knowledge between regions",
+                    "C) Because scientific laws change constantly across borders",
+                    "D) Because international laws standardize local traditions"
+                ],
+                ans: 0,
+                expEn: "Because indigenous knowledge stems directly from local culture, societal interactions, and unique environmental settings, it varies across groups.",
+                expAm: "የሀገር በቀል እውቀት በእያንዳንዱ ማህበረሰብ ባህል፣ ወግ እና አከባቢያዊ ሁኔታ ላይ የተመሰረተ ስለሚለያይ በሁሉም ማህበረሰቦች ዘንድ አንድ አይነት አይደለም።"
+            },
+            {
+                q: "30. What role do indigenous knowledges play in producing responsible citizens?",
+                opts: [
+                    "A) They encourage citizens to ignore community challenges",
+                    "B) They foster active participation in ensuring sustainable peace, socio-economic development, and environmental conservation",
+                    "C) They promote isolation from national affairs",
+                    "D) They replace formal education entirely with folklore"
+                ],
+                ans: 1,
+                expEn: "Indigenous knowledge promotes active community participation in peace-building, economic development, and environmental protection.",
+                expAm: "የሀገር በቀል እውቀት ዜጎች በሰላም ግንባታ፣ በኢኮኖሚ ልማት እና በአካባቢ ጥበቃ ላይ ንቁ ተሳትፎ እንዲኖራቸው ያደርጋል።"
+            },
+            {
+                q: "31. What is a significant challenge faced by individuals engaged in indigenous technologies like pottery and weaving?",
+                opts: [
+                    "A) Excessive government subsidies",
+                    "B) Complete lack of raw materials in Ethiopia",
+                    "C) Deep-rooted negative societal attitudes towards them despite everyone loving their products",
+                    "D) Mandatory retirement at an early age"
+                ],
+                ans: 2,
+                expEn: "A major paradox is that while people love and use indigenous products, artisans face deep-rooted negative societal prejudices.",
+                expAm: "ህብረተሰቡ የዕደ-ጥበብ ምርቶችን ቢጠቀምም በባህላዊ ሰራተኞች ላይ የሚታይ ጥልቅ አሉታዊ አመለካከት መኖሩ ትልቅ ፈተና ነው።"
+            },
+            {
+                q: "32. How is 'Knowledge' defined in the glossary of Unit 4?",
+                opts: [
+                    "A) Unverified rumors passed down through generations",
+                    "B) Strictly digital data stored on cloud servers",
+                    "C) Legislative laws enacted by parliament",
+                    "D) The information, understanding, and skills gained through education or experience"
+                ],
+                ans: 3,
+                expEn: "Knowledge refers to the information, understanding, and practical skills gained through formal education or lived experience.",
+                expAm: "እውቀት ማለት በትምህርት ወይምልምድ የሚገኝ መረጃ፣ ግንዛቤ እና ክህሎት ነው።"
+            },
+            {
+                q: "33. What is meant by 'Indigenous environmental conservation'?",
+                opts: [
+                    "A) Local knowledge and social taboos used for protecting the environment and natural resources",
+                    "B) Industrial pollution control managed by factories",
+                    "C) Importing foreign flora and fauna into local ecosystems",
+                    "D) Commercial logging and timber processing"
+                ],
+                ans: 0,
+                expEn: "It refers to local customary practices, knowledge, and traditional taboos dedicated to safeguarding natural ecosystems.",
+                expAm: "የሀገር በቀል አካባቢ ጥበቃ ማለት አካባቢን እና የተፈጥሮ ሃብቶችን ለመጠበቅ የሚያገለግሉ የአካባቢ እውቀቶች እና ባህላዊ እገዳዎች ናቸው።"
+            },
+            {
+                q: "34. According to Unit 4 Review Exercises, what is true about indigenous conflict resolution mechanisms in Ethiopia compared to modern courts?",
+                opts: [
+                    "A) They are legally prohibited by the constitution",
+                    "B) They have high values and effectiveness in terms of peaceful resolution of conflict",
+                    "C) They are exclusively used for criminal murder trials",
+                    "D) They are less respected than foreign arbitration"
+                ],
+                ans: 1,
+                expEn: "Review exercises highlight that indigenous conflict resolution holds high value and superior efficacy in peaceful dispute settlement.",
+                expAm: "የክለሳ ጥያቄዎች እንደሚያሳዩት የሀገር በቀል ግጭት አፈታት ስልቶች ሰላማዊ መፍትሄ በመስጠት ረገድ ከፍተኛ እሴት አላቸው።"
+            },
+            {
+                q: "35. Which statement is correct regarding Ethiopia's indigenous knowledge systems according to Unit 4?",
+                opts: [
+                    "A) Ethiopia has no recorded history of indigenous technologies",
+                    "B) Indigenous knowledge in Ethiopia is limited to only one ethnic group",
+                    "C) Ethiopia is very rich in diverse indigenous knowledge systems due to its home of nations and nationalities",
+                    "D) Traditional practices were entirely erased prior to the 20th century"
+                ],
+                ans: 2,
+                expEn: "As a mosaic of nations and nationalities, Ethiopia possesses an exceptionally rich diversity of indigenous knowledge systems.",
+                expAm: "ኢትዮጵያ የበርካታ ብሄሮች፣ ብሄረሰቦች እና ህዝቦች መኖሪያ በመሆኗ በሀገር በቀል እውቀት በጣም የበለጸገች ሀገር ናት።"
+            },
+            {
+                q: "36. What is the primary benefit of Iqub over formal financial institutions like banks for many local members?",
+                opts: [
+                    "A) It requires complex collateral and credit scoring",
+                    "B) It provides unlimited government grants",
+                    "C) It charges high interest rates on loans",
+                    "D) It solves financial problems flexibly based on mutual trust without strict formal banking barriers"
+                ],
+                ans: 3,
+                expEn: "Iqub offers flexible financial assistance based on mutual trust without bureaucratic banking barriers or collateral requirements.",
+                expAm: "እቁብ ያለ ጥብቅ የባንክ ዋስትና እና ቢሮክራሲ በመተማመን ብቻ የባንክ አገልግሎት ለማያገኙ ሰዎች የገንዘብ ችግር መፍትሄ ይሰጣል።"
+            },
+            {
+                q: "37. In the context of indigenous institutions, what is the significance of 'mutual trust'?",
+                opts: [
+                    "A) It serves as the foundational basis for establishing voluntary institutions like Idir and Iqub",
+                    "B) It is a legally binding contract enforced by police",
+                    "C) It is required only for international trade agreements",
+                    "D) It replaces the need for community elders"
+                ],
+                ans: 0,
+                expEn: "Mutual trust is the vital social glue and foundation upon which voluntary community institutions like Idir and Iqub are built.",
+                expAm: "መተማመን እንደ ዕድር እና እቁብ ያሉ በፈቃደኝነት የሚቋቋሙ ማህበራዊ ተቋማት ዋናው መሰረት ነው።"
+            },
+            {
+                q: "38. How do indigenous artisan practices (such as iron smithing and wood carving) survive despite societal challenges?",
+                opts: [
+                    "A) Through direct financial bailouts from foreign banks",
+                    "B) Through great dedications and resilience of the practitioners maintaining their indigenous wisdom",
+                    "C) Through mandatory state employment programs",
+                    "D) Through the complete ban of imported manufactured goods"
+                ],
+                ans: 1,
+                expEn: "Dedicated artisans demonstrate remarkable resilience, preserving their ancestral craft against societal prejudices.",
+                expAm: "ባህላዊ ባለሙያዎች ባላቸው ከፍተኛ ቁርጠኝነት እና ጽናት የተነሳ እውቀቱን ከትውልድ ወደ ትውልድ በማሸጋገር እንዲቆይ አድርገዋል።"
+            },
+            {
+                q: "39. What is the relationship between indigenous knowledge and the local environment?",
+                opts: [
+                    "A) Environment has no impact on the development of local knowledge",
+                    "B) Indigenous knowledge aims to conquer and alter natural environments completely",
+                    "C) Indigenous knowledge is developed as a result of long histories of social life and interaction with their environment",
+                    "D) Environment is studied only through modern Western science"
+                ],
+                ans: 2,
+                expEn: "Indigenous knowledge is forged directly through generations of intimate human interaction with the surrounding natural environment.",
+                expAm: "የሀገር በቀል እውቀት ከረጅም ታሪካዊ ማህበራዊ ሕይወት እና ከአካባቢው ጋር ካለው ግንኙነት የሚመነጭ ነው።"
+            },
+            {
+                q: "40. Which of the following best describes the Konso cultural landscape?",
+                opts: [
+                    "A) Flat desert plains used for nomadic pastoralism",
+                    "B) Urban industrial complexes powered by hydroelectricity",
+                    "C) Subterranean mining networks for precious metals",
+                    "D) Advanced terracing systems for water and soil conservation on rugged hillsides"
+                ],
+                ans: 3,
+                expEn: "The Konso cultural landscape features elaborate hillside stone terraces protecting agricultural soils and managing water resources.",
+                expAm: "የኮንሶ የባህል ገጽታ በተራራማ አካባቢዎች ላይ የተሰሩ አስደናቂ የአፈርና ውሃ ጥበቃ የደረጃ እርከኖች (terracing) የሚታዩበት ነው።"
+            },
+            {
+                q: "41. What is the core purpose of indigenous social institutions supporting members during mourning or financial distress?",
+                opts: [
+                    "A) Promoting social solidarity, mutual aid, and community resilience",
+                    "B) Generating corporate profits for shareholders",
+                    "C) Conducting political campaigns for local elections",
+                    "D) Enforcing penal codes and criminal punishments"
+                ],
+                ans: 0,
+                expEn: "Their core purpose is fostering strong social solidarity, mutual assistance, and collective resilience during hardships.",
+                expAm: "ዋናው ዓላማቸው ማህበራዊ ትስስርን ማጠናከር፣ በመከራ ጊዜ መረዳዳት እና የህብረተሰቡን ጽናት ማጎልበት ነው።"
+            },
+            {
+                q: "42. Why is the study of indigenous knowledge important for Grade 9 Citizenship Education students?",
+                opts: [
+                    "A) To memorize foreign legal statutes",
+                    "B) To appreciate local wisdom, foster responsible citizenship, and solve community problems",
+                    "C) To prepare for careers in international diplomacy exclusively",
+                    "D) To abandon traditional practices in favor of industrialization"
+                ],
+                ans: 1,
+                expEn: "It helps students appreciate local heritage, build responsible civic values, and acquire practical community problem-solving skills.",
+                expAm: "ተማሪዎች የሀገር ውስጥ እውቀትን እንዲያደንቁ፣ ኃላፊነት የሚሰማው ዜግነት እንዲያዳብሩ እና የማህበረሰቡን ችግሮች እንዲፈቱ ይረዳል።"
+            },
+            {
+                q: "43. How do indigenous conflict resolution gatherings typically operate regarding participation?",
+                opts: [
+                    "A) They exclude women and youth entirely",
+                    "B) They are conducted in secret without community knowledge",
+                    "C) They involve community elders taking leading roles while younger generations observe and learn",
+                    "D) They require foreign judges to preside over hearings"
+                ],
+                ans: 2,
+                expEn: "Community elders lead dispute mediation while youth observe closely, ensuring the intergenerational transfer of peaceful conflict resolution skills.",
+                expAm: "የሽማግሌዎች ጉባኤ ግጭቶችን ሲፈቱ ወጣቶች በአስተማሪነት እንዲከታተሉ እና ባህሉን እንዲወርሱ ተደርጎ ይከናወናል።"
+            },
+            {
+                q: "44. What characterizes the economic contribution of indigenous technologies in Ethiopia?",
+                opts: [
+                    "A) High reliance on imported machinery",
+                    "B) Production restricted exclusively to luxury export markets",
+                    "C) Complete independence from human labor",
+                    "D) Utilization of local materials and traditional skills to fulfill community needs affordably"
+                ],
+                ans: 3,
+                expEn: "They utilize local materials and indigenous technical skills to meet community needs cost-effectively.",
+                expAm: "አካባቢያዊ ቁሳቁሶችን እና ባህላዊ ክህሎቶችን በመጠቀም የህብረተሰቡን መሰረታዊ ፍላጎቶች በተመጣጣኝ ዋጋ እንዲሟሉ ያደርጋሉ።"
+            },
+            {
+                q: "45. Which of the following terms refers to locally organized institutions working according to the customs and norms of a given society for dispute settlement?",
+                opts: [
+                    "A) Indigenous conflict resolution",
+                    "B) International criminal court",
+                    "C) Municipal police department",
+                    "D) Corporate arbitration board"
+                ],
+                ans: 0,
+                expEn: "This defines indigenous conflict resolution institutions operating on society's internal customary norms.",
+                expAm: "ይህ ቃል በህብረተሰቡ ባህልና ልማድ ላይ ተመስርቶ ግጭቶችን የሚፈቱ የሀገር በቀል ግጭት አፈታት ተቋማትን ያመለክታል።"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let studentName = "";
+        let studentID = "";
+        const userAnswers = new Array(quizData.length).fill(null);
+        const answeredState = new Array(quizData.length).fill(false);
+
+        // Speech Synthesis Setup (UK Female Narrator)
+        let synth = window.speechSynthesis;
+        let ukVoice = null;
+
+        function loadVoices() {
+            if (!synth) return;
+            const voices = synth.getVoices();
+            // Look for UK female voice (e.g., "en-GB" and female name or common UK voice identifiers)
+            ukVoice = voices.find(v => v.lang === 'en-GB' && (v.name.includes('Female') || v.name.includes('Hazel') || v.name.includes('George') || v.name.includes('Serena') || v.name.includes('Oliver') || v.name.includes('UK English'))) ||
+                      voices.find(v => v.lang === 'en-GB') ||
+                      voices.find(v => v.lang.startsWith('en'));
+            if (ukVoice) {
+                document.getElementById('narrator-status').classList.remove('hidden');
+                document.getElementById('narrator-status').classList.add('flex');
+            }
+        }
+
+        if (synth) {
+            loadVoices();
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function speakText(text) {
+            if (!synth) return;
+            synth.cancel(); // Stop any ongoing speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            if (ukVoice) {
+                utterance.voice = ukVoice;
+            }
+            synth.speak(utterance);
+        }
+
+        function startQuiz(event) {
+            event.preventDefault();
+            studentName = document.getElementById('student-name').value.trim();
+            studentID = document.getElementById('student-id').value.trim();
+
+            if (!studentName || !studentID) return;
+
+            document.getElementById('id-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+
+            loadQuestion();
+            speakText("Welcome " + studentName + ". Let us begin Unit 4 assessment on Understanding Indigenous Knowledge.");
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('question-counter').innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('current-score').innerText = score;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-700 bg-slate-900/50 hover:bg-slate-700/50 text-slate-200 transition font-medium flex items-center justify-between";
+                btn.innerHTML = `<span>${opt}</span>`;
+                
+                const isAnswered = answeredState[currentQuestion];
+                const selectedIdx = userAnswers[currentQuestion];
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                    if (idx === q.ans) {
+                        btn.className = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-500/20 text-emerald-200 font-medium flex items-center justify-between cursor-not-allowed";
+                    } else if (idx === selectedIdx && selectedIdx !== q.ans) {
+                        btn.className = "w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-500/20 text-rose-200 font-medium flex items-center justify-between cursor-not-allowed";
+                    } else {
+                        btn.className = "w-full text-left p-4 rounded-xl border border-slate-700 bg-slate-900/30 text-slate-500 opacity-60 font-medium flex items-center justify-between cursor-not-allowed";
+                    }
+                } else {
+                    btn.onclick = () => selectOption(idx);
+                }
+
+                container.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            if (answeredState[currentQuestion]) {
+                showExplanationUI();
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Update Back button state
+            document.getElementById('prev-btn').disabled = (currentQuestion === 0);
+
+            // Update Next / Submit button text
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentQuestion === quizData.length - 1) {
+                nextBtnText.innerText = "Finish & View Summary";
+            } else {
+                nextBtnText.innerText = "Next";
+            }
+
+            // Speak question if not answered yet
+            if (!answeredState[currentQuestion]) {
+                speakText(q.q);
+            }
+        }
+
+        function selectOption(selectedIdx) {
+            if (answeredState[currentQuestion]) return; // Irreversible once selected
+
+            answeredState[currentQuestion] = true;
+            userAnswers[currentQuestion] = selectedIdx;
+
+            const q = quizData[currentQuestion];
+            const isCorrect = (selectedIdx === q.ans);
+
+            if (isCorrect) {
+                score++;
+                document.getElementById('current-score').innerText = score;
+            }
+
+            loadQuestion(); // Reload to apply highlight colors
+            showExplanationUI();
+
+            // Narrate feedback
+            if (isCorrect) {
+                speakText("Correct! " + q.expEn);
+            } else {
+                speakText("Incorrect. The correct answer is option " + String.fromCharCode(65 + q.ans) + ". " + q.expEn);
+            }
+        }
+
+        function showExplanationUI() {
+            const q = quizData[currentQuestion];
+            const selectedIdx = userAnswers[currentQuestion];
+            const isCorrect = (selectedIdx === q.ans);
+
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.remove('hidden');
+
+            const titleEl = document.getElementById('feedback-title');
+            if (isCorrect) {
+                expBox.className = "mb-6 p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-sm";
+                titleEl.className = "font-semibold mb-1 flex items-center gap-2 text-emerald-400";
+                titleEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Correct Answer!`;
+            } else {
+                expBox.className = "mb-6 p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 text-sm";
+                titleEl.className = "font-semibold mb-1 flex items-center gap-2 text-rose-400";
+                titleEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Incorrect. Correct Option Highlighted Above.`;
+            }
+
+            document.getElementById('exp-en').innerText = q.expEn;
+            document.getElementById('exp-am').innerText = q.expAm;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function skipQuestion() {
+            if (!answeredState[currentQuestion]) {
+                userAnswers[currentQuestion] = null;
+                answeredState[currentQuestion] = true; // Mark as processed/skipped
+            }
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('results-card').classList.remove('hidden');
+
+            document.getElementById('res-name').innerText = studentName;
+            document.getElementById('res-id').innerText = studentID;
+            document.getElementById('res-score').innerText = `${score} / ${quizData.length}`;
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+
+            synth.cancel();
+            speakText(`Assessment completed. You scored ${score} out of ${quizData.length}, which is ${percentage} percent.`);
+        }
+
+        function sendEmailReport() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            const subject = encodeURIComponent(`Grade 9 Citizenship Unit 4 Quiz Results - ${studentName} (${studentID})`);
+            const body = encodeURIComponent(
+                `Teacher Dashboard Assessment Report:\n\n` +
+                `Student Full Name: ${studentName}\n` +
+                `Student ID Number: ${studentID}\n` +
+                `Subject: Grade 9 Citizenship Education (Unit 4: Understanding Indigenous Knowledge)\n` +
+                `Final Score: ${score} / ${quizData.length} (${percentage}%)\n\n` +
+                `This report was automatically generated from the interactive quiz application.`
+            );
+
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
